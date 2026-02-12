@@ -36,9 +36,10 @@ public class ServicePlanServiceImpl implements ServicePlanService{
         //todo: auth member
      ChurchService churchService = computePlanService(churchServicePlanDto);
      if (churchService == null){
-         throw new IllegalArgumentException("ChurchService cannot be null");
+         throw new IllegalArgumentException("ChurchService is null");
      }
         this.servicePlanRepository.save(churchService);
+       logger.info("Church service saved successfully");
     }
 
     @Override
