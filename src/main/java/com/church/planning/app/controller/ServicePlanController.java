@@ -1,22 +1,28 @@
 package com.church.planning.app.controller;
 
-import com.church.planning.app.entity.ChurchService;
-import com.church.planning.app.service.ServicePlanServiceImpl;
+import com.church.planning.app.dto.ChurchServiceDto;
+import com.church.planning.app.dto.ChurchServicePlanDto;
+import com.church.planning.app.service.ServicePlanService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class ServicePlanController {
     @Autowired
-    private ServicePlanServiceImpl servicePlanService;
+    private ServicePlanService servicePlanService;
 
-    @GetMapping("/Service-plans/{id}")
-    public ChurchService getChurchService(@RequestParam long id){
-     return servicePlanService.getPlannedService(id);
+    @GetMapping("/service-plans")
+    public List<ChurchServiceDto> getChurchService(){
+     return servicePlanService.getPlannedServices();
+    }
+
+    @PostMapping("/plan-service")
+    public void planService(@RequestBody ChurchServicePlanDto churchServicePlanDto){
+
+        servicePlanService.planChurchService(churchServicePlanDto);
     }
 
 }
