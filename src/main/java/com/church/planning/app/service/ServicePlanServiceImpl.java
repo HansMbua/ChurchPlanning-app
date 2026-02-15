@@ -8,6 +8,7 @@ import com.church.planning.app.entity.ServiceStatus;
 import com.church.planning.app.model.ServicePlan;
 import com.church.planning.app.repository.ChurchMemberRepository;
 import com.church.planning.app.repository.ServicePlanRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
@@ -34,12 +35,12 @@ public class ServicePlanServiceImpl implements ServicePlanService{
     public void planChurchService(ChurchServicePlanDto churchServicePlanDto) {
 
         //todo: auth member
-     ChurchService churchService = computePlanService(churchServicePlanDto);
+     ChurchService churchService = computePlanChurchService(churchServicePlanDto);
      if (churchService == null){
          throw new IllegalArgumentException("ChurchService is null");
      }
         this.servicePlanRepository.save(churchService);
-       logger.info("Church service saved successfully");
+       logger.info("Church-service saved successfully");
     }
 
     @Override
@@ -72,7 +73,7 @@ public class ServicePlanServiceImpl implements ServicePlanService{
 
     }
 
-    private ChurchService computePlanService(ChurchServicePlanDto churchServicePlanDto){
+    private ChurchService computePlanChurchService(ChurchServicePlanDto churchServicePlanDto){
 
         Optional<ChurchMember> churchMember = churchMemberRepository.findById(churchServicePlanDto.memberId());
 
@@ -81,6 +82,7 @@ public class ServicePlanServiceImpl implements ServicePlanService{
                     .assignedMember(member)
                     .serviceStatus(ServiceStatus.PLANNED)
                     .date(LocalDate.now())
-                    .build()).orElse(null);
+                    .build())
+                    .orElseThrow(() -> new EntityNotFoundException("Church member not found with id: " + churchServicePlanDto.memberId()));
     }
 }
